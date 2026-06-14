@@ -1,0 +1,715 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap');
+
+:root {
+  --deep:       #04111f;
+  --mid-water:  #062340;
+  --surface:    #0a3a60;
+  --torch-y:    #ffd84d;
+  --torch-o:    #ff9a1f;
+  --green-ok:   #4ecb71;
+  --red-wrong:  #ff5252;
+  --bubble:     #7ecfff;
+  --text-light: #e8f4ff;
+  --text-soft:  #7ec8f5;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'Nunito',sans-serif;
+  background:var(--deep);
+  color:var(--text-light);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ═══ SCREENS ═══ */
+.screen { display:none; min-height:100vh; flex-direction:column; align-items:center; }
+.screen.active { display:flex; }
+
+/* ── Submersion transition ── */
+#submerge-overlay {
+  position:fixed; inset:0; z-index:999;
+  pointer-events:none; overflow:hidden;
+  display:none;
+}
+#submerge-overlay.running { display:block; }
+
+.sub-water {
+  position:absolute; bottom:-100%; left:0; width:100%; height:100%;
+  background: linear-gradient(180deg, #041828 0%, #062a50 40%, #083060 100%);
+  transition: bottom 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sub-water.risen { bottom: 0; }
+
+.sub-ripple {
+  position:absolute; left:-10%; width:120%; height:28px;
+  border-radius:50%; opacity:0.6;
+  background: radial-gradient(ellipse at center, rgba(126,207,255,0.35) 0%, transparent 70%);
+  animation: rippleWave 1.2s ease-out forwards;
+  pointer-events:none;
+}
+@keyframes rippleWave {
+  0%  { transform:scaleX(0.6) scaleY(2); opacity:0.8; }
+  100%{ transform:scaleX(1.1) scaleY(0.5); opacity:0; }
+}
+
+.sub-bubble {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, rgba(200,240,255,0.8), rgba(100,200,255,0.2));
+  border:1px solid rgba(126,207,255,0.5);
+  animation: splashUp ease-out forwards;
+  pointer-events:none;
+}
+@keyframes splashUp {
+  0%  { transform:translateY(0) scale(1); opacity:0.9; }
+  60% { opacity:0.7; }
+  100%{ transform:translateY(-80px) scale(0.3); opacity:0; }
+}
+
+.submerge-slide-out {
+  animation: slideUpBrief 0.7s cubic-bezier(0.4,0,0.2,1) forwards !important;
+}
+@keyframes slideUpBrief {
+  0%  { transform:translateY(0);    opacity:1; }
+  100%{ transform:translateY(-55px); opacity:0; }
+}
+
+.submerge-fade-in {
+  animation: fadeInDive 0.45s ease 0.1s forwards !important;
+  opacity:0;
+}
+@keyframes fadeInDive {
+  0%  { opacity:0; }
+  100%{ opacity:1; }
+}
+
+/* ═══════════════════════════════════════════
+   TITLE SCREEN
+═══════════════════════════════════════════ */
+#screen-title {
+  background: linear-gradient(180deg, #020d18 0%, #041828 30%, #062340 65%, #083060 100%);
+  justify-content:center;
+  padding: 0 20px 60px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Ambient deep-water bubbles on title */
+.title-bubble {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, rgba(200,240,255,0.45), rgba(100,200,255,0.08));
+  border:1px solid rgba(126,207,255,0.2);
+  animation:titleBubbleRise linear infinite;
+  pointer-events:none;
+}
+@keyframes titleBubbleRise {
+  0%  { transform:translateY(0) translateX(0); opacity:0.5; }
+  50% { transform:translateY(-40vh) translateX(6px); opacity:0.3; }
+  100%{ transform:translateY(-105vh) translateX(-4px); opacity:0; }
+}
+
+/* Light rays from above */
+.title-rays {
+  position:absolute; top:0; left:0; width:100%; height:55%;
+  background: repeating-linear-gradient(178deg,
+    rgba(126,207,255,0.04) 0px, rgba(126,207,255,0.04) 18px,
+    transparent 18px, transparent 55px
+  );
+  animation: titleRayShift 7s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+@keyframes titleRayShift { 0%{transform:skewX(-3deg);} 100%{transform:skewX(3deg);} }
+
+/* Faint surface glow at top */
+.title-surface-glow {
+  position:absolute; top:0; left:0; width:100%; height:120px;
+  background: linear-gradient(180deg, rgba(91,200,232,0.18) 0%, transparent 100%);
+  pointer-events:none;
+}
+
+/* Logo / hero area */
+.title-hero {
+  position:relative; z-index:2;
+  display:flex; flex-direction:column; align-items:center;
+  margin-bottom:32px;
+}
+
+.title-diver {
+  font-size:clamp(72px,20vw,110px);
+  filter:drop-shadow(0 0 28px rgba(126,207,255,0.5));
+  animation:diverFloat 3.6s ease-in-out infinite;
+  margin-bottom:10px;
+}
+@keyframes diverFloat {
+  0%,100%{ transform:translateY(0) rotate(-2deg); }
+  50%    { transform:translateY(-14px) rotate(2deg); }
+}
+
+.title-wordmark {
+  position:relative; z-index:2;
+  text-align:center; margin-bottom:6px;
+}
+.title-wordmark-top {
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(13px,3.5vw,18px);
+  letter-spacing:4px;
+  color:var(--text-soft);
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.title-wordmark-main {
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(38px,12vw,72px);
+  line-height:1;
+  /* Gold-to-blue gradient like sunlight through water */
+  background: linear-gradient(135deg, #ffd84d 0%, #7ecfff 55%, #1a9abf 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 4px 12px rgba(255,216,77,0.25));
+}
+.title-wordmark-sub {
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(15px,4vw,22px);
+  color:#3aaed4;
+  letter-spacing:2px;
+  margin-top:4px;
+}
+
+/* Animated depth line (sonar pulse) */
+.title-sonar {
+  position:relative; z-index:2;
+  width:180px; height:2px;
+  background:linear-gradient(90deg, transparent, rgba(126,207,255,0.5), transparent);
+  margin:18px auto;
+  overflow:visible;
+}
+.title-sonar::after {
+  content:'';
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:10px; height:10px; border-radius:50%;
+  background:rgba(126,207,255,0.7);
+  box-shadow:0 0 0 0 rgba(126,207,255,0.4);
+  animation:sonarPing 2.2s ease-out infinite;
+}
+@keyframes sonarPing {
+  0%  { box-shadow:0 0 0 0 rgba(126,207,255,0.5); }
+  70% { box-shadow:0 0 0 24px rgba(126,207,255,0); }
+  100%{ box-shadow:0 0 0 0 rgba(126,207,255,0); }
+}
+
+/* Tagline */
+.title-tagline {
+  position:relative; z-index:2;
+  font-size:clamp(13px,3.5vw,16px);
+  color:var(--text-soft);
+  text-align:center;
+  line-height:1.6;
+  max-width:300px;
+  margin-bottom:36px;
+}
+.title-tagline strong { color:#ffd84d; }
+
+/* CTA button — matches brief screen btn-dive style */
+.btn-start {
+  position:relative; z-index:2;
+  font-family:'Fredoka One',cursive; font-size:clamp(20px,6vw,26px);
+  background:linear-gradient(135deg, #ffd84d, #ff9a1f);
+  color:#3a1800; border:none; border-radius:50px;
+  padding:16px 48px;
+  cursor:pointer;
+  box-shadow:0 6px 0 #b36000, 0 0 36px rgba(255,216,77,0.35);
+  transition:transform 0.1s, box-shadow 0.1s;
+  animation:btnPulse 3s ease-in-out infinite;
+}
+.btn-start:active { transform:translateY(4px); box-shadow:0 2px 0 #b36000; }
+@keyframes btnPulse {
+  0%,100%{ box-shadow:0 6px 0 #b36000, 0 0 20px rgba(255,216,77,0.2); }
+  50%    { box-shadow:0 6px 0 #b36000, 0 0 44px rgba(255,216,77,0.55); }
+}
+
+/* Animal peek strip */
+.title-animal-strip {
+  position:relative; z-index:2;
+  display:flex; gap:10px; justify-content:center;
+  margin-top:36px;
+}
+.title-animal-chip {
+  width:46px; height:46px; border-radius:12px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(126,207,255,0.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.3);
+  animation:chipFloat 4s ease-in-out infinite;
+}
+.title-animal-chip:nth-child(2){ animation-delay:0.4s; }
+.title-animal-chip:nth-child(3){ animation-delay:0.8s; }
+.title-animal-chip:nth-child(4){ animation-delay:1.2s; }
+.title-animal-chip:nth-child(5){ animation-delay:1.6s; }
+@keyframes chipFloat {
+  0%,100%{ transform:translateY(0); }
+  50%    { transform:translateY(-5px); }
+}
+
+/* Singapore badge */
+.title-location {
+  position:relative; z-index:2;
+  margin-top:14px;
+  font-size:12px; letter-spacing:1.5px; text-transform:uppercase;
+  color:rgba(126,207,255,0.4);
+  font-weight:700;
+}
+
+/* ═══ BRIEFING — above water, daylight ═══ */
+#screen-brief {
+  background: linear-gradient(180deg, #87CEEB 0%, #b8e4f7 40%, #d4f0ff 70%, #a8dff0 100%);
+  padding: 0 0 40px;
+  color: #1a3a4a;
+}
+
+/* Sun rays in background */
+#screen-brief::before {
+  content:'';
+  position:fixed; top:-60px; left:50%; transform:translateX(-50%);
+  width:340px; height:340px; border-radius:50%;
+  background: radial-gradient(circle, rgba(255,230,80,0.28) 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+
+.brief-header {
+  width:100%; padding:28px 20px 16px;
+  background: linear-gradient(180deg, rgba(255,220,60,0.18), transparent);
+  text-align:center; position:relative; z-index:1;
+}
+.brief-moon { font-size:54px; filter:drop-shadow(0 4px 12px rgba(255,200,0,0.5)); }
+.brief-title {
+  font-family:'Fredoka One',cursive;
+  font-size:clamp(26px,7vw,38px);
+  color: #1a5c7a;
+  text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+  margin:6px 0 2px;
+}
+.brief-sub { font-size:14px; color:#2a7a9a; font-weight:700; }
+
+.brief-mission {
+  background: rgba(255,255,255,0.55);
+  border:1px solid rgba(100,180,220,0.35);
+  border-radius:16px; margin:0 16px 18px;
+  padding:14px 16px;
+  font-size:14px; line-height:1.6; color:#1a4a60; text-align:center;
+  position:relative; z-index:1;
+  box-shadow: 0 2px 8px rgba(100,180,220,0.15);
+}
+.brief-mission strong { color:#0a6a8a; }
+
+.brief-list-title {
+  font-family:'Fredoka One',cursive; font-size:17px;
+  color:#1a5c7a; margin:0 16px 10px; letter-spacing:0.5px;
+  position:relative; z-index:1;
+}
+
+.animal-card {
+  background: rgba(255,255,255,0.65);
+  border:1px solid rgba(100,180,220,0.3);
+  border-radius:16px; margin:0 16px 12px;
+  padding:14px 16px; display:flex; gap:14px; align-items:center;
+  box-shadow: 0 2px 10px rgba(100,180,220,0.15);
+  position:relative; z-index:1;
+}
+.animal-card-img {
+  width:68px; height:68px; border-radius:12px; object-fit:cover;
+  border:2px solid rgba(100,180,220,0.35); flex-shrink:0;
+  background:#ceeaf7;
+  display:flex; align-items:center; justify-content:center; font-size:30px;
+  overflow:hidden;
+}
+.animal-card-img img { width:100%; height:100%; object-fit:cover; }
+.animal-card-info { flex:1; min-width:0; }
+.animal-card-name {
+  font-family:'Fredoka One',cursive; font-size:16px;
+  color:#0a5a78; margin-bottom:4px;
+}
+.animal-card-desc { font-size:12px; line-height:1.5; color:#2a6a88; }
+
+/* Water horizon line at the bottom of the brief screen */
+.water-horizon {
+  width:100%; height:36px; margin-top:8px; position:relative; z-index:1;
+  background: linear-gradient(180deg, #5bc8e8 0%, #2a9abf 100%);
+  border-radius:0;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Fredoka One',cursive; font-size:12px; letter-spacing:2px;
+  color:rgba(255,255,255,0.7);
+  overflow:hidden;
+}
+.water-horizon::before {
+  content:'';
+  position:absolute; top:0; left:-50%; width:200%; height:100%;
+  background: repeating-linear-gradient(90deg, transparent 0px, transparent 30px, rgba(255,255,255,0.08) 30px, rgba(255,255,255,0.08) 60px);
+  animation: waveShift 5s linear infinite;
+}
+@keyframes waveShift { 0%{transform:translateX(0);} 100%{transform:translateX(60px);} }
+
+.brief-speech {
+  background: rgba(255,255,255,0.6);
+  border:1px solid rgba(100,180,220,0.3);
+  border-radius:16px; margin:0 16px 14px;
+  padding:16px 18px;
+  position:relative; z-index:1;
+  box-shadow: 0 2px 8px rgba(100,180,220,0.12);
+}
+.brief-speech-congrats {
+  font-family:'Fredoka One',cursive; font-size:18px;
+  color:#0a5a78; margin-bottom:8px;
+}
+.brief-speech-body {
+  font-size:13px; line-height:1.7; color:#1a4a60;
+}
+.brief-speech-body strong { color:#0a6a8a; }
+.brief-speech-warning {
+  margin-top:10px; padding:8px 12px;
+  background:rgba(255,180,0,0.15);
+  border-left:3px solid #f0a800;
+  border-radius:0 8px 8px 0;
+  font-size:12px; color:#7a4a00; font-weight:700; line-height:1.5;
+}
+.btn-dive {
+  font-family:'Fredoka One',cursive; font-size:26px;
+  background:linear-gradient(135deg, #1a9abf, #0d7a9f);
+  color:#ffffff; border:none; border-radius:50px; padding:18px 52px;
+  cursor:pointer; box-shadow:0 6px 0 #0a5a78, 0 0 30px rgba(26,154,191,0.4);
+  transition:transform 0.1s, box-shadow 0.1s;
+}
+.btn-dive:active { transform:translateY(4px); box-shadow:0 2px 0 #0a5a78; }
+
+/* ═══ DIVE SCREEN ═══ */
+#screen-dive {
+  background: linear-gradient(180deg, #041525 0%, #062030 50%, #041020 100%);
+  padding:0; position:relative; overflow:hidden; min-height:100vh;
+  align-items:stretch; justify-content:flex-start;
+}
+
+/* Caustic light shimmer background */
+.caustics {
+  position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;
+}
+.caustic-blob {
+  position:absolute; border-radius:50%;
+  background:radial-gradient(circle, rgba(14,80,160,0.12) 0%, transparent 70%);
+  animation:causticMove 8s ease-in-out infinite;
+}
+@keyframes causticMove {
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(20px,-15px) scale(1.1);}
+  66%{transform:translate(-15px,10px) scale(0.95);}
+}
+
+/* Bubbles rising */
+.rising-bubble {
+  position:fixed; bottom:-20px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%, rgba(200,240,255,0.6), rgba(100,200,255,0.1));
+  border:1px solid rgba(126,207,255,0.3);
+  animation:riseUp linear infinite; pointer-events:none; z-index:1;
+}
+@keyframes riseUp {
+  0%{transform:translateY(0) translateX(0); opacity:0.6;}
+  50%{transform:translateY(-40vh) translateX(8px); opacity:0.4;}
+  100%{transform:translateY(-105vh) translateX(-5px); opacity:0;}
+}
+
+/* ── HUD (fixed top) ── */
+.hud {
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:linear-gradient(180deg, rgba(4,17,31,0.97) 0%, rgba(4,17,31,0.88) 100%);
+  padding:8px 14px; border-bottom:1px solid rgba(126,207,255,0.1);
+  display:none; flex-direction:row; align-items:center; justify-content:space-between;
+  gap:8px;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+.hud.visible { display:flex; }
+.hud-target-name {
+  font-family:'Fredoka One',cursive; font-size:16px;
+  color:var(--torch-y); text-shadow:0 0 12px #ffd84d44;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.hud-progress { font-size:12px; color:var(--text-soft); font-weight:700; flex-shrink:0; }
+.oxygen-row { display:flex; align-items:center; gap:3px; flex-shrink:0; }
+.oxygen-label { font-size:10px; font-weight:700; letter-spacing:1px; color:var(--text-soft); text-transform:uppercase; margin-right:2px; }
+.oxy-bubble {
+  font-size:15px; transition:all 0.3s;
+  filter:drop-shadow(0 0 3px rgba(126,207,255,0.6));
+}
+.oxy-bubble.lost {
+  filter:none; opacity:0.2; transform:scale(0.7);
+  animation:bubblePop 0.4s ease;
+}
+@keyframes bubblePop {
+  0%{transform:scale(1.4); filter:drop-shadow(0 0 8px #7ecfff);}
+  50%{transform:scale(0.5); opacity:0.5;}
+  100%{transform:scale(0.7); opacity:0.2;}
+}
+
+/* ── Surface zone ── */
+.surface-zone {
+  position:relative; z-index:3;
+  width:100%; height:150px; flex-shrink:0;
+  background: linear-gradient(180deg,
+    #5bc8e8 0%,
+    #3aaed4 25%,
+    #1a7aaa 55%,
+    #0d4a70 80%,
+    transparent 100%
+  );
+  pointer-events:none;
+}
+/* Shimmer ripple on surface */
+.surface-zone::before {
+  content:'';
+  position:absolute; top:0; left:-50%; width:200%; height:18px;
+  background: repeating-linear-gradient(90deg,
+    transparent 0px, transparent 28px,
+    rgba(255,255,255,0.18) 28px, rgba(255,255,255,0.18) 56px
+  );
+  animation: surfaceShimmer 4s linear infinite;
+  border-radius:0 0 50% 50%;
+}
+@keyframes surfaceShimmer { 0%{transform:translateX(0);} 100%{transform:translateX(56px);} }
+
+/* Light rays filtering down from surface */
+.surface-zone::after {
+  content:'';
+  position:absolute; top:0; left:0; width:100%; height:100%;
+  background: repeating-linear-gradient(175deg,
+    rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 20px,
+    transparent 20px, transparent 60px
+  );
+  animation: rayShift 6s ease-in-out infinite alternate;
+}
+@keyframes rayShift { 0%{transform:skewX(-2deg);} 100%{transform:skewX(2deg);} }
+
+/* ── Underwater scene ── */
+.dive-scene {
+  position:relative; z-index:2;
+  width:100%; min-height:155vh;
+  padding: 0 0 120px;
+}
+
+/* Seaweed decoration */
+.seaweed {
+  position:absolute; bottom:0; pointer-events:none; z-index:1;
+  display:flex; align-items:flex-end; gap:3px;
+}
+.seaweed-strand {
+  width:8px; background:linear-gradient(to top, #0a4a1a, #1a7a2a, #0d5a1d);
+  border-radius:4px 4px 0 0; transform-origin:bottom center;
+  animation:sway 3s ease-in-out infinite;
+}
+@keyframes sway {
+  0%,100%{transform:rotate(-8deg) scaleX(0.9);}
+  50%{transform:rotate(8deg) scaleX(1.1);}
+}
+
+/* ── Black box (animal spot) ── */
+.animal-spot {
+  position:absolute; z-index:10;
+  width:130px; height:130px; border-radius:20px;
+  cursor:pointer; transition:transform 0.15s;
+}
+.animal-spot:active { transform:scale(0.96); }
+
+.spot-inner {
+  width:100%; height:100%; border-radius:20px; overflow:hidden;
+  position:relative; border:2px solid rgba(126,207,255,0.15);
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+
+/* The actual animal image/emoji — hidden by dark cover */
+.spot-reveal {
+  width:100%; height:100%; position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:64px; background:var(--mid-water);
+}
+.spot-reveal img { width:100%; height:100%; object-fit:cover; }
+
+/* Dark cover over image */
+.spot-cover {
+  position:absolute; inset:0; border-radius:18px; z-index:3;
+  background:#020c18; opacity:1;
+  transition:opacity 0.45s ease;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+}
+.spot-cover.revealed { opacity:0; pointer-events:none; }
+
+.spot-cover-icon { font-size:28px; opacity:0.18; }
+.spot-cover-q { font-family:'Fredoka One',cursive; font-size:28px; color:rgba(126,207,255,0.15); }
+
+/* Selected ring */
+.spot-selected-ring {
+  position:absolute; inset:-4px; border-radius:24px; z-index:2;
+  border:2px solid rgba(255,216,77,0.0);
+  box-shadow:0 0 0 0 rgba(255,216,77,0);
+  transition:all 0.3s; pointer-events:none;
+}
+.animal-spot.selected .spot-selected-ring {
+  border-color:rgba(255,216,77,0.7);
+  box-shadow:0 0 16px rgba(255,216,77,0.4);
+}
+
+/* Torch ring spinning (visible when selected) */
+.spot-torch-ring {
+  position:absolute; inset:-4px; border-radius:24px; z-index:1;
+  background:conic-gradient(from 0deg,#ffd84d33,transparent 60%,#ffd84d33);
+  animation:torchSpin 3s linear infinite;
+  opacity:0; transition:opacity 0.3s; pointer-events:none;
+}
+.animal-spot.selected .spot-torch-ring { opacity:1; }
+@keyframes torchSpin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* Found state */
+.animal-spot.found .spot-inner {
+  border-color:var(--green-ok);
+  box-shadow:0 0 20px rgba(78,203,113,0.4);
+}
+.found-badge {
+  position:absolute; top:-10px; right:-10px; z-index:20;
+  font-size:24px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  opacity:0; transform:scale(0);
+  transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.animal-spot.found .found-badge { opacity:1; transform:scale(1); }
+
+/* ── Floating action panel ── */
+.action-panel {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  z-index:50;
+  background:rgba(4,17,31,0.88);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(126,207,255,0.15);
+  border-radius:50px;
+  padding:10px 14px 10px 16px;
+  display:flex; flex-direction:row; align-items:center; gap:12px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(126,207,255,0.05);
+  white-space:nowrap;
+}
+
+/* Torch toggle row */
+.torch-row { display:flex; align-items:center; gap:10px; }
+.torch-icon { font-size:22px; }
+.toggle-track {
+  width:50px; height:26px; border-radius:13px;
+  background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.18);
+  position:relative; cursor:pointer;
+  transition:background 0.25s, border-color 0.25s;
+}
+.toggle-track.on { background:rgba(255,216,77,0.22); border-color:var(--torch-y); box-shadow:0 0 10px #ffd84d44; }
+.toggle-knob {
+  position:absolute; top:3px; left:3px;
+  width:16px; height:16px; border-radius:50%;
+  background:rgba(255,255,255,0.28);
+  transition:transform 0.25s, background 0.25s;
+}
+.toggle-track.on .toggle-knob { transform:translateX(24px); background:var(--torch-y); box-shadow:0 0 6px #ffd84daa; }
+.torch-state-label {
+  font-family:'Fredoka One',cursive; font-size:13px;
+  color:rgba(255,255,255,0.3); transition:color 0.25s; min-width:28px;
+}
+.torch-state-label.lit { color:var(--torch-y); }
+.torch-hint { font-size:12px; color:rgba(126,207,255,0.4); font-style:italic; }
+
+/* Photo button */
+.btn-photo {
+  font-family:'Fredoka One',cursive; font-size:16px;
+  background:linear-gradient(135deg, var(--torch-y), var(--torch-o));
+  color:#3a1800; border:none; border-radius:50px; padding:10px 20px;
+  cursor:pointer; box-shadow:0 4px 0 #b36000, 0 0 16px #ffd84d33;
+  transition:transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+  opacity:0.35; pointer-events:none; white-space:nowrap;
+}
+.btn-photo.ready { opacity:1; pointer-events:auto; }
+.btn-photo:active { transform:translateY(2px); box-shadow:0 2px 0 #b36000; }
+
+/* ═══ OVERLAY / JOKE ═══ */
+.overlay {
+  display:none; position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.82);
+  flex-direction:column; align-items:center; justify-content:center;
+  padding:28px; text-align:center;
+}
+.overlay.show { display:flex; animation:fadeInScale 0.3s ease; }
+@keyframes fadeInScale { from{opacity:0;transform:scale(0.88);} to{opacity:1;transform:scale(1);} }
+
+.overlay-emoji { font-size:72px; margin-bottom:12px; }
+.overlay-title {
+  font-family:'Fredoka One',cursive; font-size:28px; margin-bottom:8px;
+}
+.overlay-title.wrong-t { color:var(--red-wrong); }
+.overlay-title.right-t { color:var(--green-ok); }
+.overlay-msg { font-size:15px; line-height:1.55; color:var(--text-light); margin-bottom:10px; }
+.overlay-fact {
+  font-size:14px; line-height:1.55; color:#a8d4f5;
+  background:rgba(255,255,255,0.07); border-radius:12px; padding:12px 16px;
+  margin:12px 0 22px; border-left:3px solid var(--torch-y);
+  text-align:left;
+}
+.btn-ok {
+  font-family:'Fredoka One',cursive; font-size:20px;
+  background:linear-gradient(135deg,var(--torch-y),var(--torch-o));
+  color:#3a1800; border:none; border-radius:50px; padding:14px 40px;
+  cursor:pointer; box-shadow:0 5px 0 #b36000;
+  transition:transform 0.1s, box-shadow 0.1s;
+}
+.btn-ok:active { transform:translateY(3px); box-shadow:0 2px 0 #b36000; }
+
+/* ═══ END SCREENS ═══ */
+#screen-win, #screen-gameover {
+  justify-content:center; padding:30px 20px 50px;
+  background:linear-gradient(180deg,#041525,#062030);
+  text-align:center;
+}
+
+.win-badge {
+  width:150px; height:150px; border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#ffd84d,#ff9a1f);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:0 0 60px #ffd84d88;
+  margin:0 auto 22px;
+  animation:badgePop 0.6s cubic-bezier(0.175,0.885,0.32,1.275) both;
+  gap:2px;
+}
+@keyframes badgePop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+.win-badge-icon  { font-size:44px; }
+.win-badge-label { font-family:'Fredoka One',cursive; font-size:11px; color:#3a1800; }
+
+.end-title { font-family:'Fredoka One',cursive; font-size:clamp(26px,8vw,38px); color:var(--torch-y); text-shadow:0 0 30px #ffd84d55; margin-bottom:6px; }
+.end-sub { font-size:15px; color:var(--text-soft); margin-bottom:20px; }
+
+.found-recap { background:rgba(255,255,255,0.05); border-radius:16px; padding:16px; margin-bottom:24px; width:100%; text-align:left; }
+.found-recap h3 { font-family:'Fredoka One',cursive; font-size:17px; color:var(--torch-y); margin-bottom:12px; text-align:center; }
+.recap-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:var(--text-soft); line-height:1.4; }
+.recap-emoji { font-size:22px; flex-shrink:0; }
+
+/* Gameover */
+.go-icon { font-size:90px; margin-bottom:12px; animation:goFloat 2s ease-in-out infinite; }
+@keyframes goFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px); } }
+.go-title { font-family:'Fredoka One',cursive; font-size:clamp(28px,8vw,40px); color:#7ecfff; margin-bottom:8px; }
+.go-sub { font-size:15px; color:var(--text-soft); margin-bottom:28px; line-height:1.5; }
+.go-oxy { font-size:36px; letter-spacing:6px; margin-bottom:24px; }
+
+.btn-restart {
+  font-family:'Fredoka One',cursive; font-size:22px;
+  background:linear-gradient(135deg,var(--torch-y),var(--torch-o));
+  color:#3a1800; border:none; border-radius:50px; padding:16px 44px;
+  cursor:pointer; box-shadow:0 5px 0 #b36000;
+  transition:transform 0.1s, box-shadow 0.1s;
+}
+.btn-restart:active { transform:translateY(3px); box-shadow:0 2px 0 #b36000; }
+
+/* Particles */
+.particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.particle { position:absolute; font-size:18px; animation:particleUp 8s linear infinite; opacity:0; }
+@keyframes particleUp {
+  0%{transform:translateY(100vh) rotate(0deg);opacity:0;}
+  10%{opacity:0.7;} 90%{opacity:0.3;}
+  100%{transform:translateY(-20px) rotate(360deg);opacity:0;}
+}
+

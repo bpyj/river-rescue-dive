@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>River Rescue — Dive!</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══ SUBMERGE OVERLAY ═══ -->
+<div id="submerge-overlay">
+  <div class="sub-water" id="sub-water"></div>
+</div>
+
+<!-- ═══ TITLE SCREEN ═══ -->
+<div class="screen active" id="screen-title">
+  <!-- Decorative layers -->
+  <div class="title-rays"></div>
+  <div class="title-surface-glow"></div>
+
+  <!-- Hero -->
+  <div class="title-hero">
+    <div class="title-diver">🤿</div>
+    <div class="title-wordmark">
+      <div class="title-wordmark-top">River Wonders Singapore</div>
+      <div class="title-wordmark-main">River<br>Rescue</div>
+      <div class="title-wordmark-sub">Dive! 🌊</div>
+    </div>
+  </div>
+
+  <div class="title-sonar"></div>
+
+  <p class="title-tagline">
+    Five animals. One torch.<br>
+    <strong>Can you find them all?</strong>
+  </p>
+
+  <button class="btn-start" onclick="goToBrief()">🐠 Start Mission</button>
+
+  <!-- Floating animal emoji strip -->
+  <div class="title-animal-strip">
+    <div class="title-animal-chip">⚡</div>
+    <div class="title-animal-chip">🐸</div>
+    <div class="title-animal-chip">🐟</div>
+    <div class="title-animal-chip">🐊</div>
+    <div class="title-animal-chip">🐡</div>
+  </div>
+
+  <div class="title-location">🇸🇬 River Safari · Singapore</div>
+</div>
+
+<!-- ═══ BRIEFING ═══ -->
+<div class="screen" id="screen-brief">
+  <div class="brief-header">
+    <div class="brief-moon">☀️</div>
+    <div class="brief-title">Dive Mission!</div>
+    <div class="brief-sub">River Wonders Singapore 🤿</div>
+  </div>
+
+  <div class="brief-speech">
+    <div class="brief-speech-congrats">🎉 Congratulations, Ranger!</div>
+    <div class="brief-speech-body">
+      You proved yourself in the dark with your torch — answering every question about these incredible river animals. That was just the beginning.<br><br>
+      Now the <strong>real adventure</strong> begins. These same 5 animals have slipped back into the river and vanished into the deep. No more questions — this time, you have to <strong>find them yourself</strong>.<br><br>
+      Shine your torch 🔦 on each black box below the surface. When you're sure you've spotted your target, <strong>take a photo</strong> to capture it! Work through all 5 animals and bring them home.<br><br>
+      But adventurer — watch your oxygen! Every wrong photo costs you a bubble 🫧. Lose all five and your dive is over.
+      <div class="brief-speech-warning">⚠️ You have 5 oxygen bubbles. Choose wisely before you click Take Photo!</div>
+    </div>
+  </div>
+
+  <div class="brief-list-title">🎯 Find These 5 Animals:</div>
+  <div id="brief-animal-list"></div>
+
+  <div class="water-horizon">〰 WATER SURFACE 〰</div>
+
+  <div class="brief-footer">
+    <button class="btn-dive" onclick="startDive()">🤿 Dive!</button>
+  </div>
+</div>
+
+<!-- ═══ HUD (fixed, shown only during dive) ═══ -->
+<div class="hud" id="hud">
+  <div class="hud-target-name" id="hud-target-name">—</div>
+  <div class="oxygen-row">
+    <span class="oxygen-label">O₂</span>
+    <span class="oxy-bubble" id="oxy-0">🫧</span>
+    <span class="oxy-bubble" id="oxy-1">🫧</span>
+    <span class="oxy-bubble" id="oxy-2">🫧</span>
+    <span class="oxy-bubble" id="oxy-3">🫧</span>
+    <span class="oxy-bubble" id="oxy-4">🫧</span>
+  </div>
+  <div class="hud-progress" id="hud-progress">0 / 5</div>
+</div>
+
+<!-- ═══ DIVE ═══ -->
+<div class="screen" id="screen-dive">
+  <!-- Caustic shimmer -->
+  <div class="caustics" id="caustics"></div>
+  <!-- Rising bubbles -->
+  <div id="ambient-bubbles"></div>
+
+  <!-- Spacer so content starts below fixed HUD -->
+  <div style="height:46px; flex-shrink:0; width:100%;"></div>
+
+  <!-- Surface zone -->
+  <div class="surface-zone"></div>
+
+  <div class="dive-scene" id="dive-scene">
+    <!-- seaweed + spots injected by JS -->
+  </div>
+
+  <!-- Action panel -->
+  <div class="action-panel">
+    <span class="torch-icon">🔦</span>
+    <div class="toggle-track" id="torch-toggle" onclick="toggleTorch()">
+      <div class="toggle-knob"></div>
+    </div>
+    <span class="torch-state-label" id="torch-label">OFF</span>
+    <button class="btn-photo" id="btn-photo" onclick="takePhoto()">📸 Snap!</button>
+  </div>
+</div>
+
+<!-- ═══ OVERLAYS ═══ -->
+<div class="overlay" id="overlay-wrong">
+  <div class="overlay-emoji" id="ov-wrong-emoji">😅</div>
+  <div class="overlay-title wrong-t" id="ov-wrong-title">Nope!</div>
+  <div class="overlay-msg"  id="ov-wrong-msg"></div>
+  <button class="btn-ok" onclick="closeWrongOverlay()">🔦 Keep Searching!</button>
+</div>
+
+<div class="overlay" id="overlay-right">
+  <div class="overlay-emoji">🎉</div>
+  <div class="overlay-title right-t" id="ov-right-title">Found it!</div>
+  <div class="overlay-msg"  id="ov-right-msg"></div>
+  <div class="overlay-fact" id="ov-right-fact"></div>
+  <button class="btn-ok" id="ov-right-btn" onclick="closeRightOverlay()">Next Target 🎯</button>
+</div>
+
+<!-- ═══ WIN ═══ -->
+<div class="screen" id="screen-win">
+  <div class="particles" id="win-particles"></div>
+  <div class="win-badge" style="position:relative;z-index:1;">
+    <div class="win-badge-icon">🏅</div>
+    <div class="win-badge-label">DIVE<br>RANGER!</div>
+  </div>
+  <div class="end-title">Mission Complete!</div>
+  <div class="end-sub">You rescued all 5 river animals! 🌊</div>
+  <div class="found-recap" id="win-recap"></div>
+  <button class="btn-restart" onclick="goToTitle()">🔄 Dive Again!</button>
+</div>
+
+<!-- ═══ GAME OVER ═══ -->
+<div class="screen" id="screen-gameover">
+  <div class="go-icon">💨</div>
+  <div class="go-title">Out of Oxygen!</div>
+  <div class="go-oxy">☆☆☆☆☆</div>
+  <div class="go-sub">You ran out of air before finding all the animals.<br>Take a breath and try again!</div>
+  <button class="btn-restart" onclick="goToBrief()">🤿 Try Again!</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
